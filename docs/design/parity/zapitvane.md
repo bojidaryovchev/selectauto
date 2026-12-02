@@ -27,7 +27,7 @@
 | 10 | The header's „Запитване", the phone menu's and the footer's „Направете запитване" scroll to the card and focus its question; no dialog opens on this page | `ac-zap-st` 14 | — |
 | 11 | Phones: the bar „Направете запитване" shows once the card has scrolled away, and brings it back (68 px from the top) | flow 8–9 | — |
 | 12 | „Защо SelectAuto" as on the home page (`WhyUsSection`), then „Процесът стъпка по стъпка" with the five steps of `data/process.ts`, numbered 1–5 as on the hubs, and the note linking to /proces (`ImportProcess`) | `ac-zap` | — |
-| 13 | The reviews band (`HubTestimonials`): nothing until GOOGLE_PLACES_ID is set | `ac-zap-st` 13 | — |
+| 13 | The reviews band (`HubTestimonials`): nothing until the Places key and the Place ID are both set; then it loads in the browser as it nears the screen, with Google's attribution (see [vnos-na-koli.md](vnos-na-koli.md), 2.12.2026) | `ac-zap-st` 13 | Google's terms (2.12.2026) |
 | 14 | No Viber invite on this page: it appeared over the card's step bar and first answers as the card came up after the first answer. „Обратно нагоре" stays; the invite stays on every other page | none drawn | Settled while building (decision 40's notes) |
 | 15 | Metadata: „Безплатна консултация \| SelectAuto", a description, the canonical without the ad tags, the share card; in the sitemap; static (prerendered) | — | New text for the owner |
 | 16 | The admin's lead details (all three inboxes) show „Източник" (`utm_source · utm_medium`, else „Google Ads" for gclid/gbraid/wbraid, „Facebook" for fbclid) and „Кампания" (`utm_campaign`), above „Страница" | `ad-inquiries-drawer` | Decision 40 |

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import Link from "next/link";
 import {
   type HubIcon,
@@ -46,8 +45,9 @@ import { buildSocialMeta } from "@/lib/social-meta";
  * testimonials, and comparison links to the USA/Canada hubs.
  *
  * Server component (SEO copy + FAQ + schema); the estimator is a client island
- * pre-set to Korea. Featured Korea listings + testimonials stream inside
- * <Suspense> (the DB/Places reads are request data under Cache Components).
+ * pre-set to Korea. Featured Korea listings stream inside their own <Suspense>
+ * (a DB read is request data under Cache Components); the Google reviews load in
+ * the browser, since Google's terms keep them out of the HTML (HubTestimonials).
  *
  * Look: boards `im-hub-kr`, `im-hub-states`, `im-hub-flow`; the sections are
  * components/hubs/import-sections.tsx; parity check docs/design/parity/vnos-na-koli.md.
@@ -355,11 +355,9 @@ export default function KoreaHubPage() {
           emptyText="В момента няма активни обяви за коли от Корея. Заявете персонална селекция и ще намерим подходящ автомобил."
         />
 
-        {/* Testimonials (streamed, fail-open — renders nothing until the
+        {/* Testimonials (loaded in the browser, fail-open — renders nothing until the
             Places key is configured; full reviews live on /otzivi) */}
-        <Suspense fallback={null}>
-          <HubTestimonials />
-        </Suspense>
+        <HubTestimonials />
 
         {/* Nationwide delivery — the country+city long-tail lives HERE, not on
             standalone city pages (docs/12-web-seo-strategy.md §4.2). */}

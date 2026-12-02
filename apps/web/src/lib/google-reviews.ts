@@ -1,70 +1,48 @@
-import { cacheLife, cacheTag } from "next/cache";
+import "server-only";
+import type { GoogleReviews } from "@/types";
+import { parseGoogleReviews } from "./google-reviews-parse";
 
 /**
- * Server-side fetch of the business's Google reviews via the **Places API (New)**
- * Place Details endpoint, for the /otzivi page.
+ * The business's Google reviews from the **Places API (New)** Place Details endpoint, for /otzivi, the country pages
+ * and /zapitvane. Only POST /api/google-reviews calls it, from the visitor's browser (components/reviews,
+ * components/hubs/hub-reviews.tsx); no page renders it on the server.
  *
- * ── Why cached hard (daily) ──
- * The `reviews` field is billed on Google's most expensive Places SKU (Enterprise
- * + Atmosphere). `"use cache"` + `cacheLife("days")` means we pay ~1 call/day total
- * (shared across all visitors), not per request. Reviews change slowly, so daily is
- * plenty fresh.
+ * ── Never cached ──
+ * Google Maps Platform's terms forbid caching Places content: only the place ID may be kept (and coordinates for 30
+ * days). EEA Terms of Service §3.3.2(b) and the standard ones §3.2.3(b); Service Specific Terms §15. So every call
+ * asks Google again (`cache: "no-store"`), and nothing Google returns is put in a page's HTML, Next's cache, the
+ * database or the CDN. That makes every call billed: `reviews` is the Place Details Enterprise + Atmosphere SKU,
+ * 1,000 free a month, then $25 per 1,000 (pricing list, 2.12.2026). Three things keep the count down: the browser asks
+ * only when a section is about to show, the route answers bots with 403 before calling Google (BotID), and the Google
+ * Cloud key's daily quota is the hard cap (32 a day stays inside the free 1,000; Google's own example).
  *
- * ── Constraints (verified against the 2026 docs) ──
- * - The API returns AT MOST 5 reviews per place (hard cap, no pagination) — fine
- *   for a testimonials section. `userRatingCount` still gives the TRUE total.
- * - `languageCode=bg` returns the Bulgarian originals (not Google's English
- *   translation), which is what a BG site should show.
+ * ── What Google returns ──
+ * At most five reviews, ordered by relevance; `userRatingCount` is the true total. `languageCode=bg` gives Google's
+ * Bulgarian relative dates; the text shown is the original (lib/google-reviews-parse.ts).
  *
  * ── Env-gated + fail-open ──
- * Reads `GOOGLE_PLACES_API_KEY` + `GOOGLE_PLACES_ID` (server-only; never
- * `NEXT_PUBLIC_`, so the key can't reach the client). Returns `null` when either is
- * unset OR on any upstream error, so the page renders its graceful fallback until
- * the key is configured — then it goes live automatically with no code change.
+ * `GOOGLE_PLACES_API_KEY` + `GOOGLE_PLACES_ID`, server-only (never `NEXT_PUBLIC_`). Without both, nothing asks for
+ * reviews and the pages show their fallback. On any upstream error `getGoogleReviews()` returns null, and so do the
+ * pages.
  *
  * ── Schema note ──
- * These reviews are shown as CONTENT only. Per Google's (Dec 2025) self-serving
- * policy, a business marking up its OWN Google reviews with Review/AggregateRating
- * is ineligible for star rich results, so the /otzivi page emits NO review schema.
+ * Shown as CONTENT only. A business marking up its OWN Google reviews with Review/AggregateRating is ineligible for
+ * star rich results (Google's self-serving review policy), so no page emits review schema.
  */
 
-export type GoogleReview = {
-  author: string;
-  authorUri: string | null;
-  rating: number;
-  text: string;
-  relativeTime: string | null;
-};
+/** Both settings are present, so the pages ask for reviews. Read at build time on the static pages. */
+export function googleReviewsEnabled(): boolean {
+  return Boolean(process.env.GOOGLE_PLACES_API_KEY && process.env.GOOGLE_PLACES_ID);
+}
 
-export type GoogleReviews = {
-  rating: number | null;
-  total: number | null;
-  reviews: GoogleReview[];
-};
+/** The public Google Maps profile, built from the Place ID (which may be stored), or null without one. */
+export function googleProfileUrl(): string | null {
+  const placeId = process.env.GOOGLE_PLACES_ID;
+  return placeId ? `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(placeId)}` : null;
+}
 
-type PlacesReview = {
-  rating?: number;
-  text?: { text?: string };
-  originalText?: { text?: string };
-  relativePublishTimeDescription?: string;
-  authorAttribution?: { displayName?: string; uri?: string };
-};
-type PlacesResponse = {
-  rating?: number;
-  userRatingCount?: number;
-  reviews?: PlacesReview[];
-};
-
-/**
- * Fetch + normalize the Google reviews, or `null` if unconfigured/unavailable.
- * Only the 5-review API cap's worth is returned. Text prefers the Bulgarian
- * original where present.
- */
+/** The rating, the count and the reviews, fresh from Google, or null if unconfigured or unavailable. */
 export async function getGoogleReviews(): Promise<GoogleReviews | null> {
-  "use cache";
-  cacheTag("google-reviews");
-  cacheLife("days");
-
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;
   const placeId = process.env.GOOGLE_PLACES_ID;
   if (!apiKey || !placeId) return null;
@@ -74,40 +52,19 @@ export async function getGoogleReviews(): Promise<GoogleReviews | null> {
   try {
     const res = await fetch(url, {
       method: "GET",
+      cache: "no-store",
       headers: {
-        "Content-Type": "application/json",
         "X-Goog-Api-Key": apiKey,
-        // Only the three fields we render — keeps the request on exactly the
-        // billed set and nothing more.
+        // Only the fields shown. `reviews` sets the SKU (Enterprise + Atmosphere); the other two are a lower one.
         "X-Goog-FieldMask": "rating,userRatingCount,reviews",
       },
+      signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) {
       console.error(`[google-reviews] Places API HTTP ${res.status}`);
       return null;
     }
-
-    const data = (await res.json()) as PlacesResponse;
-    const reviews: GoogleReview[] = (data.reviews ?? [])
-      .map((r): GoogleReview | null => {
-        const text = (r.originalText?.text ?? r.text?.text ?? "").trim();
-        const author = r.authorAttribution?.displayName?.trim() ?? "";
-        if (!text || !author) return null; // rating-only reviews have no text to show
-        return {
-          author,
-          authorUri: r.authorAttribution?.uri ?? null,
-          rating: typeof r.rating === "number" ? r.rating : 0,
-          text,
-          relativeTime: r.relativePublishTimeDescription ?? null,
-        };
-      })
-      .filter((r): r is GoogleReview => r !== null);
-
-    return {
-      rating: typeof data.rating === "number" ? data.rating : null,
-      total: typeof data.userRatingCount === "number" ? data.userRatingCount : null,
-      reviews,
-    };
+    return parseGoogleReviews(await res.json());
   } catch (error) {
     console.error("[google-reviews] fetch failed", error);
     return null;

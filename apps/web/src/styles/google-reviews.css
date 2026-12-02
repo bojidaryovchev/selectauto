@@ -1,0 +1,50 @@
+/*
+  Google's reviews on /otzivi, the country pages and /zapitvane (components/reviews, components/hubs/hub-reviews.tsx),
+  written by hand: the boards in-otzivi-google and im-hub-states draw the reviews without the attribution Google's
+  policies require, so these parts have no board yet (REDESIGN.md). What the Places API policies ask
+  („Google Maps attribution requirements", „Photos and reviews"):
+  - Google Maps' logo, Google's own file, 16–19 px high (here its own 18), with at least 10 px clear on the left, the
+    right and the top and 5 px below, near the top or the bottom of the content and inside its container;
+  - each review's author: the avatar, the name and the profile link; and each review's link to itself on Google Maps;
+  - a notice of how the reviews are ordered and filtered.
+  Class prefix: gr-. The parts sit inside /otzivi's .in-otzivi-pg cards and the hubs' .im-rev cards.
+*/
+@layer components {
+  /* The logo: the padding is its clear space. White on night, dark grey on light (google-maps-logo.tsx). */
+  .gr-logo{display:inline-flex;flex:none;padding:10px}
+  .gr-logo img{display:block;width:auto;height:18px}
+  .gr-logo .gr-logo__l{display:none}
+  :root[data-theme="light"] .gr-logo .gr-logo__d{display:none}
+  :root[data-theme="light"] .gr-logo .gr-logo__l{display:block}
+  /* /otzivi: „25 отзива в" and the logo as one piece, 12 px apart (2 + the clear space); alone, the logo's mark lines
+     up with the cards. */
+  .gr-cnt{display:inline-flex;align-items:center;gap:2px}
+  .in-otzivi-pg .in-agg > .gr-logo:first-child{margin-inline-start:-10px}
+
+  /* The author: avatar, then the name, linked to the Google Maps profile when Google sends one. */
+  .gr-auth{display:inline-flex;align-items:center;gap:12px;min-width:0}
+  .gr-auth__ph{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--color-s2)}
+  .gr-auth__ph--none{display:grid;place-items:center;font-size:15px;font-weight:700;color:var(--color-tx2)}
+  .gr-auth__n{min-width:0;font-weight:800;color:var(--color-tx);overflow-wrap:anywhere}
+  a.gr-auth__n{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
+  a.gr-auth__n:hover{text-decoration-color:currentColor}
+  /* In the hubs' narrower cards: the old caption's size and colour. */
+  .gr-auth--sm{gap:10px}
+  .gr-auth--sm .gr-auth__ph{width:32px;height:32px}
+  .gr-auth--sm .gr-auth__ph--none{font-size:13px}
+  .gr-auth--sm .gr-auth__n{font-size:13px;font-weight:600;color:var(--color-tx3)}
+
+  /* A card's last row: the date (on /otzivi) or the author (hubs), and the link to the review on Google Maps. */
+  .gr-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:auto}
+  .gr-src{display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:1.4;color:var(--color-tx2);text-decoration:underline;text-underline-offset:3px}
+  .gr-src:hover{color:var(--color-tx)}
+  .gr-src svg{flex:none;width:14px;height:14px}
+
+  /* The notice under the cards; on the hubs it follows the logo. */
+  .gr-note{margin-top:24px;max-width:96ch;font-size:14px;line-height:1.6;color:var(--color-tx3)}
+  .gr-note a{color:var(--color-tx2);text-decoration:underline;text-underline-offset:3px}
+  .gr-note a:hover{color:var(--color-tx)}
+  .gr-attr{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-top:20px}
+  .gr-attr .gr-logo{margin-inline-start:-10px}
+  .gr-attr .gr-note{flex:1 1 40ch;margin-top:0}
+}

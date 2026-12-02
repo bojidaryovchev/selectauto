@@ -13,6 +13,8 @@
 @import "../styles/info-kontakti.css";
 @import "../styles/info-za-nas.css";
 @import "../styles/info-otzivi.css";
+/* Google's attribution for the reviews on /otzivi and the hubs, written by hand (no board yet). */
+@import "../styles/google-reviews.css";
 @import "../styles/info-carfax-form.css";
 @import "../styles/info-carfax.css";
 @import "../styles/info-vin.css";

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import Link from "next/link";
 import {
   type HubIcon,
@@ -284,10 +283,8 @@ export default function UsaHubPage() {
           ]}
         />
 
-        {/* Testimonials (streamed, fail-open — same daily-cached read as /otzivi) */}
-        <Suspense fallback={null}>
-          <HubTestimonials />
-        </Suspense>
+        {/* Testimonials (loaded in the browser, fail-open — the same Google read as /otzivi) */}
+        <HubTestimonials />
 
         {/* Nationwide delivery — the country+city long-tail lives HERE, not on
             standalone city pages (docs/12-web-seo-strategy.md §4.2). */}

@@ -32,13 +32,14 @@ const eslintConfig = defineConfig([
       //                          bo-* are the boards' ad-*: ad blockers hide .ad-* elements, see styles/admin.css)
       //                          (src/styles/car-page.css, hub-page.css, import-page.css, the info-*.css pages,
       //                          account.css, inquiry.css, admin.css)
+      //   gr-*                 — Google's attribution on the reviews (src/styles/google-reviews.css, by hand)
       //   num, mute            — the kit's table cell modifiers (.sa-tbl .num, .sa-tbl .mute)
       //   is-*, has-*          — the kit's state modifiers (is-on, is-neg, has-end …) and the
       //                          scroll-reveal toggle (globals.css .sa-reveal.is-visible)
       //   animate-ripple-effect — custom keyframe utility (globals.css)
       //   calc-range            — financing-calculator range slider (globals.css)
       // Whitelist them so the rule still catches genuine typos elsewhere.
-      "better-tailwindcss/no-unknown-classes": ["error", { ignore: ["^sa-", "^cd-", "^hm-", "^im-", "^in-", "^ac-", "^bo-", "^ab-", "^num$", "^mute$", "^is-", "^has-", "^animate-", "^calc-"] }],
+      "better-tailwindcss/no-unknown-classes": ["error", { ignore: ["^sa-", "^cd-", "^hm-", "^im-", "^in-", "^ac-", "^bo-", "^ab-", "^gr-", "^num$", "^mute$", "^is-", "^has-", "^animate-", "^calc-"] }],
       // Convert arbitrary pixel values to the spacing scale where an exact scale
       // step exists: min-h-[34px] -> min-h-8.5, px-[16px] -> px-4, etc.
       // Requires the <html> root font size (16px) to map px -> rem scale steps.

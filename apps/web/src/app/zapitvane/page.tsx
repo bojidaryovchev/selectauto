@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { CalcBar } from "@/components/calculator";
 import { WhyUsSection } from "@/components/home";
 import { HubTestimonials, ImportProcess } from "@/components/hubs";
@@ -39,7 +38,8 @@ const STEPS = PROCESS_STEPS.map((s, i) => ({ n: String(i + 1), t: s.title, d: s.
  * the home page, the five process steps as on the import hubs, and the reviews once the Places key exists. On a phone a
  * bar brings the quiz back once it has scrolled away.
  *
- * Static: everything is in the build except the reviews, which stream in behind their Suspense boundary. The forms
+ * Static: everything is in the build except the reviews, which Google's terms keep out of the HTML: the browser asks for
+ * them as the block nears the screen (components/hubs/hub-reviews.tsx). The forms
  * send the page's full address with the inquiry, so an ad's tags arrive with the lead (lib/lead-source.ts).
  */
 export default function InquiryPage() {
@@ -91,10 +91,9 @@ export default function InquiryPage() {
           }
         />
 
-        {/* Real Google reviews, once GOOGLE_PLACES_ID is set; nothing until then (fail-open). */}
-        <Suspense fallback={null}>
-          <HubTestimonials />
-        </Suspense>
+        {/* Real Google reviews, loaded in the browser once the Places key and the Place ID are set; nothing until then
+            (fail-open). */}
+        <HubTestimonials />
 
         {/* Phones: „Направете запитване" brings the quiz back; hidden while the card is on screen. On this page the
             inquiry button scrolls to the card instead of opening the dialog (InquiryPageQuiz). */}

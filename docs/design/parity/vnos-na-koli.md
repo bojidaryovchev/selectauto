@@ -37,7 +37,7 @@ Line numbers are Korea's page unless a row names another; the three pages share 
 | 14 | „Актуални коли от …": up to six active listings of the market (`getCarsPage({ market }, null)`, the first six) in a grid of 1–3 columns, and „Виж всички →" → /vsichki-avtomobili?market=… (page.tsx:346-359, 444-468) | a row of cards that scrolls and snaps (4 columns on a desktop, 5 and 6 on wide screens, 3, 2, 1,16 on a phone), „Вижте всички" with an arrow icon, and the arrows „Назад" and „Напред" | As drawn (design-run question 6): the same six cards, the kit car card with all its fields. An arrow moves one card and is disabled at its end; phones swipe. It never moves by itself, as today's grid didn't, so it needs no pause button. Formal „Вижте всички" |
 | 15 | While the listings load: three grey boxes (page.tsx:471-479) | `im-hub-states`, `im-hub-flow` frame 3: four card skeletons, both arrows disabled | As drawn |
 | 16 | No listings: „В момента няма активни обяви за коли от Корея. Заяви персонална селекция и ще намерим подходящ автомобил." (page.tsx:454-459) | `im-hub-states`, frame 4: a panel with a car icon, „Вижте всички" without arrows | Formal „Заявете персонална селекция" |
-| 17 | „Какво казват клиентите": up to three Google reviews, the stars as „Оценка N от 5" with the ones above the rating dimmed, the text cut at five lines, the author, „Всички отзиви →" → /otzivi; nothing while there is no Places key or Google fails (hub-testimonials.tsx:14-46) | `im-hub-states`, frame 5: the kit review cards in three columns (one on a phone), „Всички отзиви" with an arrow icon | As drawn. The board's sample is 5 of 5, so it shows no dimmed star; the dimming stays, so a 4-star review still reads as 4. Hidden today: `GOOGLE_PLACES_ID` isn't set (REDESIGN.md point 2) |
+| 17 | „Какво казват клиентите": up to three Google reviews, the stars as „Оценка N от 5" with the ones above the rating dimmed, the text cut at five lines, the author, „Всички отзиви →" → /otzivi; nothing while there is no Places key or Google fails (hub-testimonials.tsx:14-46) | `im-hub-states`, frame 5: the kit review cards in three columns (one on a phone), „Всички отзиви" with an arrow icon | As drawn. The board's sample is 5 of 5, so it shows no dimmed star; the dimming stays, so a 4-star review still reads as 4. Since 2.12.2026 the block loads in the browser and carries Google's attribution (below). Hidden today: there is no Places key (REDESIGN.md point 2) |
 | 18 | „Внос на коли от … до всяка точка на България", the cities paragraph (page.tsx:369-378) | an article band with a map pin | As drawn; the text as written |
 | 19 | FAQ: every answer shown, an H3 and a paragraph each — Korea 9, САЩ 8, Канада 8 (page.tsx:381-391) | the kit accordion, the first answer open | As drawn (as on /kalkulator); every answer stays in the page, so the FAQPage JSON-LD still matches |
 | 20 | „Сравни с другите пазари": three pill links, the other two hubs and „Калкулатор за внос" (page.tsx:394-419) | kit chips with the flags and a calculator icon | Formal „Сравнете…"; the links kept |
@@ -48,3 +48,24 @@ Line numbers are Korea's page unless a row names another; the three pages share 
 **18.11.2026.** Korea's shipping time reads „5–7 седмици" by sea and „8–10 седмици" to Bulgaria, in the body and the
 FAQ; the Cape of Good Hope is gone (point 6, decision 34: most Asia–Europe lines are back on Suez). The US and Canada
 pages were already right.
+
+## Google's terms for the reviews (2 December 2026)
+
+Google Maps Platform's terms forbid caching Places content and require attribution (lib/google-reviews.ts has the
+sources). So the block no longer renders on the server: `HubTestimonials` (server) renders `HubReviews` (client) only
+when the Places key and the Place ID are both set, and `HubReviews` asks POST /api/google-reviews (BotID) once the block
+is within 600 px of the screen; until then, and when there are no reviews, nothing shows, as before. Added to each
+card: the author's avatar (or the name's first letter) and the name linked to the Google Maps profile, in the old
+caption's size and colour, and „Вижте в Google Maps" → the review on Google Maps. Under the cards: Google Maps' logo
+(Google's file, white on night, dark grey on light, 18 px) and the notice „Показани са до три отзива … (вижте правилата
+на Google за отзивите)." The new parts are styled by hand (styles/google-reviews.css), not drawn on `im-hub-states` yet.
+
+Walked on a local build with a fake key and POST /api/google-reviews answered by a mock (reviews, none, 403), every
+other non-GET aborted, at 390 (phone emulation), 820 and 1440, night and light, on the Korea page and /zapitvane: no
+request before scrolling, one after; the right logo per theme at 18 px; avatars loaded, the initial without a photo; no
+sideways scroll; none and 403 show nothing. Without a key the page's text is identical to production's.
+
+| # | What the code does | On the board | Outcome |
+|---|---|---|---|
+| 24 | Each review card: the author's avatar and the name linked to their Google Maps profile; „Вижте в Google Maps" → the review | `im-hub-states` frame 5 shows the author only | Google's policies (attribution); no board yet |
+| 25 | Under the cards: Google Maps' logo and the notice of order and filter, linking Google's review policy | none drawn | Google's policies; no board yet |

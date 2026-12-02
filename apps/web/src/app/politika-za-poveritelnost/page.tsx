@@ -4,6 +4,7 @@ import { LegalDocument } from "@/components/legal";
 import { SiteFooter, SiteHeader } from "@/components/layout";
 import { BUSINESS, CONTACT, SITE_NAME, SITE_URL } from "@/constants";
 import { buildSocialMeta } from "@/lib/social-meta";
+import { googleReviewsEnabled } from "@/lib/google-reviews";
 
 const TITLE = "Политика за поверителност | SelectAuto";
 const DESCRIPTION =
@@ -42,15 +43,22 @@ function EmailLink() {
  *    Republic of Korea and DPF-certified US companies, ec.europa.eu „Adequacy decisions"); retention (12 months for
  *    leads without a contract, the owner's figure; ЗСч чл. 12; ЗЗД чл. 110); required data; the cookie policy.
  * The 12 months is a promise: leads older than that must actually be deleted (see REDESIGN.md).
+ *
+ * §4's last paragraph shows only while the site shows Google reviews (the Places key and the Place ID are set;
+ * lib/google-reviews.ts). The server asks Google for the reviews with the key alone; the authors' photos, which
+ * Google's policies require beside each review and forbid copying, load in the visitor's browser from Google's servers
+ * (lh3.googleusercontent.com, which sets no cookie: checked 2.12.2026), so Google receives the visitor's IP address.
+ * The date moves with it.
  */
 export default function PrivacyPolicyPage() {
+  const googleMaps = googleReviewsEnabled();
   return (
     <>
       <SiteHeader />
       <main className="in-legal-pg flex-1 pt-(--header-h)">
         <LegalDocument
           title="Политика за поверителност"
-          updated="Последна актуализация: ноември 2026 г."
+          updated={`Последна актуализация: ${googleMaps ? "декември" : "ноември"} 2026 г.`}
           sections={[
             {
               id: "razdel-1",
@@ -174,6 +182,26 @@ export default function PrivacyPolicyPage() {
                     изпълнението на договора с Вас (чл. 49, пар. 1, б. „б&ldquo; от GDPR). Копие от приложимите
                     гаранции можете да поискате на <EmailLink />.
                   </p>
+                  {googleMaps ? (
+                    <p>
+                      Отзивите от <span translate="no">Google Maps</span>, които показваме на страницата „Отзиви&ldquo;,
+                      на страниците за внос от Корея, САЩ и Канада и на страницата за запитване, изтегляме от Google при
+                      всяко показване, без да предаваме данни за Вас. Снимките на авторите им обаче браузърът Ви зарежда
+                      направо от сървърите на Google, които така получават IP адреса Ви и данни за браузъра. Правим това,
+                      защото Google изисква отзивите да се показват със снимката и името на автора, на основание нашия
+                      легитимен интерес да показваме отзивите на клиентите си (чл. 6, ал. 1, б. „е&ldquo;). За тези данни
+                      се прилага{" "}
+                      <a
+                        href="https://policies.google.com/privacy?hl=bg"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline underline-offset-3"
+                      >
+                        Декларацията за поверителност на Google
+                      </a>
+                      .
+                    </p>
+                  ) : null}
                 </>
               ),
             },

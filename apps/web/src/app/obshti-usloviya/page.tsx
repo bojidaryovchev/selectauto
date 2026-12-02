@@ -4,6 +4,7 @@ import { LegalDocument } from "@/components/legal";
 import { SiteFooter, SiteHeader } from "@/components/layout";
 import { BUSINESS, CONTACT, SITE_NAME, SITE_URL } from "@/constants";
 import { buildSocialMeta } from "@/lib/social-meta";
+import { googleReviewsEnabled } from "@/lib/google-reviews";
 
 const TITLE = "Общи условия | SelectAuto";
 const DESCRIPTION =
@@ -31,15 +32,21 @@ export const metadata: Metadata = {
  * (Regulation (EU) 2024/3228, art. 1–2), so its link gave way to the КЗП's general conciliation commissions, the ADR
  * bodies whose scope covers sales and services (ЗЗП чл. 181н, ал. 1–2; чл. 182, ал. 2–3), and the КЗП's address is
  * its current one (kzp.bg, „Контакти").
+ *
+ * §2's Google Maps paragraph shows only while the site shows Google reviews (the Places key and the Place ID are set;
+ * lib/google-reviews.ts): Google Maps Platform's EEA Terms of Service §3.2.2 require the site's terms to say that it
+ * includes Google Maps features and content, and that their use is subject to the Google Maps End User Additional Terms
+ * of Service and the Google Privacy Policy (named as Google's Bulgarian pages title them). The date moves with it.
  */
 export default function TermsPage() {
+  const googleMaps = googleReviewsEnabled();
   return (
     <>
       <SiteHeader />
       <main className="in-legal-pg flex-1 pt-(--header-h)">
         <LegalDocument
           title="Общи условия"
-          updated="Последна актуализация: ноември 2026 г."
+          updated={`Последна актуализация: ${googleMaps ? "декември" : "ноември"} 2026 г.`}
           sections={[
             {
               id: "razdel-1",
@@ -97,13 +104,42 @@ export default function TermsPage() {
               num: "2.",
               title: "Предмет",
               content: (
-                <p>
-                  SelectAuto предоставя посредническа услуга по подбор, проверка и внос на автомобили от чужбина (Корея,
-                  САЩ, Канада и др.) — включително съдействие при избор, наддаване/покупка от аукцион, транспорт,
-                  митническо оформяне и подготовка за регистрация в КАТ. Сайтът предоставя информация, обяви на
-                  автомобили, инструменти (калкулатор, проверка на VIN) и форми за запитване. Обявите и калкулациите на
-                  сайта са ориентировъчни и не представляват обвързваща оферта, освен ако изрично не е посочено друго.
-                </p>
+                <>
+                  <p>
+                    SelectAuto предоставя посредническа услуга по подбор, проверка и внос на автомобили от чужбина
+                    (Корея, САЩ, Канада и др.) — включително съдействие при избор, наддаване/покупка от аукцион,
+                    транспорт, митническо оформяне и подготовка за регистрация в КАТ. Сайтът предоставя информация,
+                    обяви на автомобили, инструменти (калкулатор, проверка на VIN) и форми за запитване. Обявите и
+                    калкулациите на сайта са ориентировъчни и не представляват обвързваща оферта, освен ако изрично не е
+                    посочено друго.
+                  </p>
+                  {googleMaps ? (
+                    <p>
+                      Сайтът включва функции и съдържание на <span translate="no">Google Maps</span>: отзивите и
+                      оценката от профила на SelectAuto в <span translate="no">Google Maps</span>. Използването на
+                      функциите и съдържанието на <span translate="no">Google Maps</span> се подчинява на действащите
+                      версии на{" "}
+                      <a
+                        href="https://maps.google.com/help/terms_maps/?hl=bg"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline underline-offset-3"
+                      >
+                        Допълнителните общи условия на Google Карти за крайните потребители
+                      </a>{" "}
+                      и на{" "}
+                      <a
+                        href="https://policies.google.com/privacy?hl=bg"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline underline-offset-3"
+                      >
+                        Декларацията за поверителност на Google
+                      </a>
+                      .
+                    </p>
+                  ) : null}
+                </>
               ),
             },
             {

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import {
   type HubIcon,
   HubTestimonials,
@@ -252,10 +251,8 @@ export default function CanadaHubPage() {
           ]}
         />
 
-        {/* Testimonials (streamed, fail-open — same daily-cached read as /otzivi) */}
-        <Suspense fallback={null}>
-          <HubTestimonials />
-        </Suspense>
+        {/* Testimonials (loaded in the browser, fail-open — the same Google read as /otzivi) */}
+        <HubTestimonials />
 
         {/* Nationwide delivery — country+city long-tail as hub content. */}
         <ImportArticle Icon={MapPinIcon} title="Внос на коли от Канада до всяка точка на България">

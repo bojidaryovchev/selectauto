@@ -15,12 +15,15 @@ import { initBotId } from "botid/client/core";
  * /api/carfax-request pattern) gives BotID a stable target.
  *
  * Server side, each of these routes calls `checkBotId()` and 403s bots before any
- * DB write or email. Deliberately NOT protected: /api/lot-check (called by the
+ * DB write or email. /api/google-reviews is here for cost, not leads: each answer is a billed Google Places request,
+ * so only people should cause one (lib/google-reviews.ts). Deliberately NOT protected: /api/lot-check (called by the
  * browser extension's background script — a non-browser context that can't solve
  * the challenge) and /api/vin-check (already per-IP rate-limited).
  */
 initBotId({
   protect: [
+    // Google's reviews: each answer is a billed Places request (lib/google-reviews.ts).
+    { path: "/api/google-reviews", method: "POST" },
     { path: "/api/carfax-request", method: "POST" },
     { path: "/api/inquiry", method: "POST" },
     { path: "/api/calculator-offer", method: "POST" },
